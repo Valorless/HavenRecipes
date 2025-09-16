@@ -1,8 +1,12 @@
 package valorless.havenrecipes;
 
-import valorless.havenrecipes.hooks.PlaceholderAPIHook;
+import valorless.havenrecipes.hooks.*;
+import valorless.havenrecipes.hooks.NexoHook;
+import valorless.valorlessutils.Server;
+import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.ValorlessUtils.Log;
 import valorless.valorlessutils.config.Config;
+import valorless.valorlessutils.translate.Translator;
 
 import java.io.File;
 import java.io.FilenameFilter;
@@ -21,6 +25,8 @@ public final class Main extends JavaPlugin implements Listener {
 	Boolean uptodate = true;
 	int newupdate = 9999999;
 	String newVersion = null;
+	public static Version version;
+	public static Translator translate;
     
     public List<String> commands = new ArrayList<String>() {
 		private static final long serialVersionUID = 1L;
@@ -37,6 +43,8 @@ public final class Main extends JavaPlugin implements Listener {
 		Lang.lang = new Config(this, "lang.yml");
 		
 		CommandListener.plugin = this;
+		
+		translate = new Translator("en_us");
 	}
 	
 	@SuppressWarnings("unused")
@@ -68,17 +76,22 @@ public final class Main extends JavaPlugin implements Listener {
 	
 	@Override
     public void onEnable() {
-		Log.Debug(plugin, "HavenRecipes Debugging Enabled!");
+		Log.Debug(plugin, "Debugging Enabled!");
 		
 		// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
 		if(!ValorlessUtils()) return;
 		
+		version = Server.ResolveVersion();
+		
 		PlaceholderAPIHook.Hook();
+		CustomRecipesHook.Hook();
+		NexoHook.Hook();
 		
 		//Config
 		config.AddValidationEntry("debug", "false");
 		config.AddValidationEntry("enabled", "true");
 		config.AddValidationEntry("check-updates", "true");
+		config.AddValidationEntry("rows", 5);
 		Log.Debug(plugin, "Validating config.yml");
 		config.Validate();
 		
@@ -123,7 +136,10 @@ public final class Main extends JavaPlugin implements Listener {
 		
 		Log.Debug(plugin, "Registering Crafting");
 		getServer().getPluginManager().registerEvents(new Crafting(), this);
-		Crafting.PrepareRecipes();
+		Bukkit.getScheduler().runTaskLater(plugin, () -> {
+			Crafting.PrepareRecipes();
+		}, 200);
+		
 		
 		Bukkit.getPluginManager().registerEvents(this, this);
     }

@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -46,9 +47,40 @@ public class CommandListener implements CommandExecutor {
     	    		ItemStack item = player.getInventory().getItemInMainHand();
     	    		if(item == null) return false;
     	    		ExportItem(item, player);
+                	return true;
     	    	}
-            	return true;
+    	    	if(args[0].equalsIgnoreCase("book") && sender.hasPermission("havenrecipes.recipebook")) { 
+    	    		Player player = (Player)sender;
+    	    		RecipeBook.GUI gui = new RecipeBook.GUI(player);
+    	    		player.openInventory(gui.getInventory(1));
+                	return true;
+    	    	}
         	}
+    	}
+
+    	if(args.length >= 3) {
+	    	if(args[0].equalsIgnoreCase("give") && sender.hasPermission("havenrecipes.give")) { 
+	    		try {
+		    		ItemStack item = RecipeBook.Get(args[1]).getResult().clone();
+		    		Player target = Bukkit.getPlayer(args[2]);
+		    		try {
+		    			int amount = Integer.valueOf(args[3]);
+		    			item.setAmount(amount);
+		    		} catch(Exception E) {}
+		    		
+		    		target.getInventory().addItem(item);
+		    		if(item.hasItemMeta()) {
+		    			sender.sendMessage(String.format("%s§a Item '%s§a' has been given to §e%s§a.", Main.Name, item.getItemMeta().getDisplayName(), target.getName()));
+		    		}else {
+		    			sender.sendMessage(String.format("%s§a Item '%s' has been given to §e%s§a.", Main.Name, item.getType().toString(), target.getName()));
+		    		}
+		    		
+		    		return true;
+	    		} catch(Exception e) {
+	    			sender.sendMessage("§cMalformed command.");
+	    			return false;
+	    		}
+	    	}
     	}
         return false;
         //if(!Main.config.GetBool("enabled")) return false;

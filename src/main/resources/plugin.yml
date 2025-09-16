@@ -2,8 +2,8 @@ name: HavenRecipes
 main: valorless.havenrecipes.Main
 version: version-number
 author: Valorless
-depend: [ValorlessUtils]
-softdepend: [PlaceholderAPI]
+depend: [ValorlessUtils, Nexo]
+softdepend: [PlaceholderAPI, CustomRecipes]
 api-version: 1.18
 commands:
   havenrecipes:
@@ -26,10 +26,14 @@ permissions:
     children:
       havenrecipes.export: true
       havenrecipes.reload: true
+      havenrecipes.give: true
   havenrecipes.export:
     description: Allows you to export items.
     default: op
   havenrecipes.reload:
     description: Allows you to reload the configuration.
+    default: op
+  havenrecipes.give:
+    description: Allows you to give recipe items.
     default: op
   

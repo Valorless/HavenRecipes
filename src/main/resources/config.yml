@@ -22,3 +22,5 @@ check-updates: true
 commands:
  - hrecipe
  - hr
+ 
+rows: 5
