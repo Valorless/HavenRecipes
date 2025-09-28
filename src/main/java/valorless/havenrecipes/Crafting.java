@@ -138,10 +138,10 @@ public class Crafting implements Listener {
 		}
 		
 		if(NexoHook.isHooked()) {
-			Config shaped = new Config(NexoHook.getPlugin(), "recipes/shaped.yml");
-			Config shapeless = new Config(NexoHook.getPlugin(), "recipes/shapeless.yml");
-			Config furnace = new Config(NexoHook.getPlugin(), "recipes/furnace.yml");
-			Config blasting = new Config(NexoHook.getPlugin(), "recipes/blasting.yml");
+			Config shaped = new Config(NexoHook.getPlugin(), "recipes/shaped/shaped.yml");
+			Config shapeless = new Config(NexoHook.getPlugin(), "recipes/shapeless/shapeless.yml");
+			Config furnace = new Config(NexoHook.getPlugin(), "recipes/furnace/furnace.yml");
+			Config blasting = new Config(NexoHook.getPlugin(), "recipes/blasting/blasting.yml");
 			for(ConfigurationSection recipe : NexoHook.GetRecipes()) {
 				if(shaped.HasKey(recipe.getName())) {
 					if(!shaped.HasKey(recipe.getName() + ".shape")) continue;

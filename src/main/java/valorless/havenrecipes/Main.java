@@ -2,6 +2,7 @@ package valorless.havenrecipes;
 
 import valorless.havenrecipes.hooks.*;
 import valorless.havenrecipes.hooks.NexoHook;
+import valorless.valorlessutils.Metrics;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.ValorlessUtils.Log;
