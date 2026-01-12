@@ -39,7 +39,7 @@ public class Lang {
 	
 	public static String Get(String key, OfflinePlayer... player) {
 		if(lang.Get(key) == null) {
-			Log.Error(Main.plugin, String.format("Messages.yml is missing the key '%s'!", key));
+			Log.Error(Main.plugin, String.format("lang.yml is missing the key '%s'!", key));
 			return "§4error";
 		}
 		if(player.length != 0) {

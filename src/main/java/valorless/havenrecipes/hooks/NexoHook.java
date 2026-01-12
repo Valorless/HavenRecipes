@@ -30,51 +30,26 @@ public class NexoHook {
       return (JavaPlugin)Bukkit.getPluginManager().getPlugin("Nexo");
    }
 
-   public static List<ConfigurationSection> GetRecipes() {
-      List<ConfigurationSection> list = new ArrayList();
-      Config shaped = new Config(getPlugin(), "recipes/shaped/shaped.yml");
-      Config shapeless = new Config(getPlugin(), "recipes/shapeless/shapeless.yml");
-      Iterator var4 = shaped.GetFile().getConfig().getKeys(false).iterator();
+   
+   @SuppressWarnings("rawtypes")
+   public static List<ConfigurationSection> GetRecipes(Config config) {
+      List<ConfigurationSection> list = new ArrayList<ConfigurationSection>();
+      Iterator keys = config.GetFile().getConfig().getKeys(false).iterator();
 
       Object o;
-      while(var4.hasNext()) {
-         o = var4.next();
-         list.add(shaped.GetConfigurationSection(o.toString()));
+      while(keys.hasNext()) {
+         o = keys.next();
+         list.add(config.GetConfigurationSection(o.toString()));
       }
 
-      var4 = shapeless.GetFile().getConfig().getKeys(false).iterator();
+      keys = config.GetFile().getConfig().getKeys(false).iterator();
 
-      while(var4.hasNext()) {
-         o = var4.next();
-         list.add(shapeless.GetConfigurationSection(o.toString()));
-      }
-
-      return list;
-   }
-
-   public static List<ConfigurationSection> GetFurnaceRecipes() {
-      List<ConfigurationSection> list = new ArrayList();
-      Config furnace = new Config(getPlugin(), "recipes/furnace/furnace.yml");
-      Iterator var3 = furnace.GetFile().getConfig().getKeys(false).iterator();
-
-      while(var3.hasNext()) {
-         Object o = var3.next();
-         list.add(furnace.GetConfigurationSection(o.toString()));
+      while(keys.hasNext()) {
+         o = keys.next();
+         list.add(config.GetConfigurationSection(o.toString()));
       }
 
       return list;
    }
-
-   public static List<ConfigurationSection> GetBlastingRecipes() {
-      List<ConfigurationSection> list = new ArrayList();
-      Config blasting = new Config(getPlugin(), "recipes/blasting/blasting.yml");
-      Iterator var3 = blasting.GetFile().getConfig().getKeys(false).iterator();
-
-      while(var3.hasNext()) {
-         Object o = var3.next();
-         list.add(blasting.GetConfigurationSection(o.toString()));
-      }
-
-      return list;
-   }
+   
 }

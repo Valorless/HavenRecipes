@@ -138,170 +138,230 @@ public class Crafting implements Listener {
 		}
 		
 		if(NexoHook.isHooked()) {
-			Config shaped = new Config(NexoHook.getPlugin(), "recipes/shaped/shaped.yml");
-			Config shapeless = new Config(NexoHook.getPlugin(), "recipes/shapeless/shapeless.yml");
-			Config furnace = new Config(NexoHook.getPlugin(), "recipes/furnace/furnace.yml");
-			Config blasting = new Config(NexoHook.getPlugin(), "recipes/blasting/blasting.yml");
-			for(ConfigurationSection recipe : NexoHook.GetRecipes()) {
-				if(shaped.HasKey(recipe.getName())) {
-					if(!shaped.HasKey(recipe.getName() + ".shape")) continue;
-					String id = recipe.getName().replaceAll("[0-9]","");
-					ItemStack result = NexoResult(recipe);
-					String displayName = "";
-					if(result.hasItemMeta()) {
-						if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
-						else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-						else displayName = result.getType().toString();
-					}else displayName = result.getType().toString();
-										
-					List<String> shape = recipe.getStringList("shape");
-					//Log.Warning(Main.plugin, shape.toString());
-					List<Ingredient> ingredients = new ArrayList<>();
-					
-					//ingredients.add(new Ingredient("A", Material.ANVIL));
-					ConfigurationSection ingredientsSection = recipe.getConfigurationSection("ingredients");
-			        for (String ingredientLetter : Objects.requireNonNull(ingredientsSection).getKeys(false)) {
-			            ConfigurationSection itemSection = ingredientsSection.getConfigurationSection(ingredientLetter);
-			            if (itemSection  == null) continue;
-			            RecipeChoice recipeChoice = NexoRecipeChoice(itemSection);
-			            if (recipeChoice == null) continue;
-			            ingredients.add(new Ingredient(ingredientLetter.charAt(0) + "", recipeChoice.getItemStack()));
-			        }
-					
-			        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
-			        
-					// Recipe Book
-					BookEntry book = new BookEntry();
-					book.setId(id);
-					book.setDisplay(displayName);
-					book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
-					book.setResult(result);
-					book.setShape(shape);
-					book.setIngredients(ingredients);
-					RecipeBook.Add(book);
-					Log.Info(Main.plugin, String.format("Crafting Recipe 'nexo:%s' added.", id.toLowerCase()));
-					//Log.Debug(Main.plugin, id);
-					
-				}else if(shapeless.HasKey(recipe.getName())) {
-					if(!shapeless.HasKey(recipe.getName() + ".shape")) continue;
-					String id = recipe.getName().replaceAll("[0-9]","");
-					ItemStack result = NexoResult(recipe);
-					String displayName = "";
-					if(result.hasItemMeta()) {
-						if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
-						else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-						else displayName = result.getType().toString();
-					}else displayName = result.getType().toString();
-					
-					List<String> shape = new ArrayList<>();
-					
-					if(!recipe.contains("shape")) continue; //skip
-					
-					
-					try {
-						shape = recipe.getStringList("shape");
-						if(shape.size() == 0) continue; //skip
-					}catch(Exception e) {
-						Log.Error(Main.plugin, String.format("Failed to load recipe '%s', null or invalid shape!", id));
-						continue;
+			for(String conf : GetNexoRecipes("shaped")) {
+				Config config = new Config(NexoHook.getPlugin(), conf);
+				for(ConfigurationSection recipe : NexoHook.GetRecipes(config)) {
+					if(config.HasKey(recipe.getName())) {
+						if(!config.HasKey(recipe.getName() + ".shape")) continue;
+						String id = recipe.getName().replaceAll("[0-9]","");
+						ItemStack result = NexoResult(recipe);
+						String displayName = "";
+						if(result.hasItemMeta()) {
+							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
+							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
+							else displayName = result.getType().toString();
+						}else displayName = result.getType().toString();
+											
+						List<String> shape = recipe.getStringList("shape");
+						//Log.Warning(Main.plugin, shape.toString());
+						List<Ingredient> ingredients = new ArrayList<>();
+						
+						//ingredients.add(new Ingredient("A", Material.ANVIL));
+						ConfigurationSection ingredientsSection = recipe.getConfigurationSection("ingredients");
+				        for (String ingredientLetter : Objects.requireNonNull(ingredientsSection).getKeys(false)) {
+				            ConfigurationSection itemSection = ingredientsSection.getConfigurationSection(ingredientLetter);
+				            if (itemSection  == null) continue;
+				            RecipeChoice recipeChoice = NexoRecipeChoice(itemSection);
+				            if (recipeChoice == null) continue;
+				            ingredients.add(new Ingredient(ingredientLetter.charAt(0) + "", recipeChoice.getItemStack()));
+				        }
+						
+				        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
+				        
+						// Recipe Book
+						BookEntry book = new BookEntry();
+						book.setId(id);
+						book.setDisplay(displayName);
+						book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
+						book.setResult(result);
+						book.setShape(shape);
+						book.setIngredients(ingredients);
+						RecipeBook.Add(book);
+						Log.Info(Main.plugin, String.format("Crafting Recipe 'nexo:%s' added.", id.toLowerCase()));
+						//Log.Debug(Main.plugin, id);
+						
 					}
-					//Log.Warning(Main.plugin, shape.toString());
-					List<Ingredient> ingredients = new ArrayList<>();
-					
-					//ingredients.add(new Ingredient("A", Material.ANVIL));
-					ConfigurationSection ingredientsSection = recipe.getConfigurationSection("ingredients");
-			        for (String ingredientLetter : Objects.requireNonNull(ingredientsSection).getKeys(false)) {
-			            ConfigurationSection itemSection = ingredientsSection.getConfigurationSection(ingredientLetter);
-			            if (itemSection  == null) continue;
-			            RecipeChoice recipeChoice = NexoRecipeChoice(itemSection);
-			            if (recipeChoice == null) continue;
-			            ingredients.add(new Ingredient(ingredientLetter.charAt(0) + "", recipeChoice.getItemStack()));
-			        }
-					
-			        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
-			        
-					// Recipe Book
-					BookEntry book = new BookEntry();
-					book.setId(id);
-					book.setDisplay(displayName);
-					book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
-					book.setResult(result);
-					book.setShape(shape);
-					book.setIngredients(ingredients);
-					RecipeBook.Add(book);
-					Log.Info(Main.plugin, String.format("Crafting Recipe 'nexo:%s' added.", id.toLowerCase()));
+				}
+			}
+			for(String conf : GetNexoRecipes("shapeless")) {
+				Config config = new Config(NexoHook.getPlugin(), conf);
+				for(ConfigurationSection recipe : NexoHook.GetRecipes(config)) {
+					if(config.HasKey(recipe.getName())) {
+						if(!config.HasKey(recipe.getName() + ".shape")) continue;
+						String id = recipe.getName().replaceAll("[0-9]","");
+						ItemStack result = NexoResult(recipe);
+						String displayName = "";
+						if(result.hasItemMeta()) {
+							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
+							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
+							else displayName = result.getType().toString();
+						}else displayName = result.getType().toString();
+						
+						List<String> shape = new ArrayList<>();
+						
+						if(!recipe.contains("shape")) continue; //skip
+						
+						
+						try {
+							shape = recipe.getStringList("shape");
+							if(shape.size() == 0) continue; //skip
+						}catch(Exception e) {
+							Log.Error(Main.plugin, String.format("Failed to load recipe '%s', null or invalid shape!", id));
+							continue;
+						}
+						//Log.Warning(Main.plugin, shape.toString());
+						List<Ingredient> ingredients = new ArrayList<>();
+						
+						//ingredients.add(new Ingredient("A", Material.ANVIL));
+						ConfigurationSection ingredientsSection = recipe.getConfigurationSection("ingredients");
+				        for (String ingredientLetter : Objects.requireNonNull(ingredientsSection).getKeys(false)) {
+				            ConfigurationSection itemSection = ingredientsSection.getConfigurationSection(ingredientLetter);
+				            if (itemSection  == null) continue;
+				            RecipeChoice recipeChoice = NexoRecipeChoice(itemSection);
+				            if (recipeChoice == null) continue;
+				            ingredients.add(new Ingredient(ingredientLetter.charAt(0) + "", recipeChoice.getItemStack()));
+				        }
+						
+				        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
+				        
+						// Recipe Book
+						BookEntry book = new BookEntry();
+						book.setId(id);
+						book.setDisplay(displayName);
+						book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
+						book.setResult(result);
+						book.setShape(shape);
+						book.setIngredients(ingredients);
+						RecipeBook.Add(book);
+						Log.Info(Main.plugin, String.format("Crafting Recipe 'nexo:%s' added.", id.toLowerCase()));
+					}
 				}
 			}
 			
-			for(ConfigurationSection recipe : NexoHook.GetFurnaceRecipes()) {
-				if(furnace.HasKey(recipe.getName())) {
-					String id = recipe.getName().replaceAll("[0-9]","");
-					ItemStack result = NexoResult(recipe);
-					String displayName = "";
-					if(result.hasItemMeta()) {
-						if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
-						else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-						else displayName = result.getType().toString();
-					}else displayName = result.getType().toString();
-					
-					List<Ingredient> ingredients = new ArrayList<>();
-					ingredients.add(new Ingredient("A", NexoInput(recipe)));
-					
-					List<String> shape = new ArrayList<>();
-					shape.add("XXX");
-					shape.add("XAX");
-					shape.add("XXX");
-					
-			        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
-			        
-					// Recipe Book
-					BookEntry book = new BookEntry();
-					book.setId(id);
-					book.setDisplay(displayName);
-					book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
-					book.setResult(result);
-					book.setIngredients(ingredients);
-					book.setShape(shape);
-					book.setType(EntryType.FURNACE);
-					RecipeBook.Add(book);
-					Log.Info(Main.plugin, String.format("Furnace Recipe 'nexo:%s' added.", id.toLowerCase()));
-					//Log.Debug(Main.plugin, id);
+
+			for(String conf : GetNexoRecipes("furnace")) {
+				Config config = new Config(NexoHook.getPlugin(), conf);
+				for(ConfigurationSection recipe : NexoHook.GetRecipes(config)) {
+					if(config.HasKey(recipe.getName())) {
+						String id = recipe.getName().replaceAll("[0-9]","");
+						ItemStack result = NexoResult(recipe);
+						String displayName = "";
+						if(result.hasItemMeta()) {
+							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
+							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
+							else displayName = result.getType().toString();
+						}else displayName = result.getType().toString();
+						
+						List<Ingredient> ingredients = new ArrayList<>();
+						ingredients.add(new Ingredient("A", NexoInput(recipe)));
+						
+						List<String> shape = new ArrayList<>();
+						shape.add("XXX");
+						shape.add("XAX");
+						shape.add("XXX");
+						
+				        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
+				        
+						// Recipe Book
+						BookEntry book = new BookEntry();
+						book.setId(id);
+						book.setDisplay(displayName);
+						book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
+						book.setResult(result);
+						book.setIngredients(ingredients);
+						book.setShape(shape);
+						book.setType(EntryType.FURNACE);
+						RecipeBook.Add(book);
+						Log.Info(Main.plugin, String.format("Furnace Recipe 'nexo:%s' added.", id.toLowerCase()));
+						//Log.Debug(Main.plugin, id);
+					}
 				}
 			}
 			
-			for(ConfigurationSection recipe : NexoHook.GetBlastingRecipes()) {
-				if(blasting.HasKey(recipe.getName())) {
-					String id = recipe.getName().replaceAll("[0-9]","");
-					ItemStack result = NexoResult(recipe);
-					String displayName = "";
-					if(result.hasItemMeta()) {
-						if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
-						else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-						else displayName = result.getType().toString();
-					}else displayName = result.getType().toString();
-					
-					List<Ingredient> ingredients = new ArrayList<>();
-					ingredients.add(new Ingredient("A", NexoInput(recipe)));
-					
-					List<String> shape = new ArrayList<>();
-					shape.add("XXX");
-					shape.add("XAX");
-					shape.add("XXX");
-					
-			        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
-			        
-					// Recipe Book
-					BookEntry book = new BookEntry();
-					book.setId(id);
-					book.setDisplay(displayName);
-					book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
-					book.setResult(result);
-					book.setIngredients(ingredients);
-					book.setShape(shape);
-					book.setType(EntryType.BLAST_FURNACE);
-					RecipeBook.Add(book);
-					Log.Info(Main.plugin, String.format("Blasting Recipe 'nexo:%s' added.", id.toLowerCase()));
-					//Log.Debug(Main.plugin, id);
+			for(String conf : GetNexoRecipes("blasting")) {
+				Config config = new Config(NexoHook.getPlugin(), conf);
+				for(ConfigurationSection recipe : NexoHook.GetRecipes(config)) {
+					if(config.HasKey(recipe.getName())) {
+						String id = recipe.getName().replaceAll("[0-9]","");
+						ItemStack result = NexoResult(recipe);
+						String displayName = "";
+						if(result.hasItemMeta()) {
+							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
+							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
+							else displayName = result.getType().toString();
+						}else displayName = result.getType().toString();
+						
+						List<Ingredient> ingredients = new ArrayList<>();
+						ingredients.add(new Ingredient("A", NexoInput(recipe)));
+						
+						List<String> shape = new ArrayList<>();
+						shape.add("XXX");
+						shape.add("XAX");
+						shape.add("XXX");
+						
+				        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
+				        
+						// Recipe Book
+						BookEntry book = new BookEntry();
+						book.setId(id);
+						book.setDisplay(displayName);
+						book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
+						book.setResult(result);
+						book.setIngredients(ingredients);
+						book.setShape(shape);
+						book.setType(EntryType.BLAST_FURNACE);
+						RecipeBook.Add(book);
+						Log.Info(Main.plugin, String.format("Blasting Recipe 'nexo:%s' added.", id.toLowerCase()));
+						//Log.Debug(Main.plugin, id);
+					}
+				}
+			}
+			
+			for(String conf : GetNexoRecipes("stonecutting")) {
+				Config config = new Config(NexoHook.getPlugin(), conf);
+				for(ConfigurationSection recipe : NexoHook.GetRecipes(config)) {
+					if(config.HasKey(recipe.getName())) {
+						//String id = recipe.getName().replaceAll("[0-9]","");
+						String id = recipe.getName();
+						if(config.HasKey(id + ".skip") && config.GetBool(id + ".skip") == true) continue;
+						ItemStack result = NexoResult(recipe);
+						String displayName = "";
+						if(result.hasItemMeta()) {
+							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
+							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
+							else displayName = result.getType().toString();
+						}else displayName = result.getType().toString();
+						
+						List<Ingredient> ingredients = new ArrayList<>();
+						try {
+							ingredients.add(new Ingredient("A", NexoInput(recipe)));
+						} catch(Exception e) {
+							Log.Error(Main.plugin, String.format("Failed to load stonecutting recipe '%s', invalid input!", recipe.getName()));
+							Log.Error(Main.plugin, conf);
+							e.printStackTrace();
+							continue;
+						}
+						
+						List<String> shape = new ArrayList<>();
+						shape.add("XXX");
+						shape.add("XAX");
+						shape.add("XXX");
+						
+				        if(RecipeBook.GetRecipeNames().contains(id)) continue; // Skip
+				        
+						// Recipe Book
+						BookEntry book = new BookEntry();
+						book.setId(id);
+						book.setDisplay(displayName);
+						book.setStrippedDisplay(Lang.RemoveColorFormatting(displayName));
+						book.setResult(result);
+						book.setIngredients(ingredients);
+						book.setShape(shape);
+						book.setType(EntryType.STONECUTTING);
+						RecipeBook.Add(book);
+						Log.Info(Main.plugin, String.format("Stonecutting Recipe 'nexo:%s' added.", id.toLowerCase()));
+						//Log.Debug(Main.plugin, id);
+					}
 				}
 			}
 		}
@@ -317,6 +377,23 @@ public class Crafting implements Listener {
 					.collect(Collectors.toList());
 			for(int i = 0; i < recipes.size(); i++) {
 				recipes.set(i, recipes.get(i).replace(".yml", ""));
+			}
+			return recipes;
+		} catch (Exception e) {
+			return new ArrayList<String>();
+		}
+	}
+	
+
+	
+	public static List<String> GetNexoRecipes(String folder){
+		try {
+			List<String> recipes = Stream.of(new File(String.format("%s/recipes/%s", NexoHook.getPlugin().getDataFolder(), folder)).listFiles())
+					.filter(file -> !file.isDirectory())
+					.map(File::getName)
+					.collect(Collectors.toList());
+			for(int i = 0; i < recipes.size(); i++) {
+				recipes.set(i, String.format("recipes/%s/%s", folder, recipes.get(i)));
 			}
 			return recipes;
 		} catch (Exception e) {
@@ -599,16 +676,33 @@ public class Crafting implements Listener {
         ItemStack result;
         int amount = resultSection.getInt("amount", 1);
 
-        if (resultSection.contains("nexo_item"))
-            //result = ItemUpdater.updateItem(OraxenItems.getItemById(resultSection.getString("nexo_item")).build());
-        	result = NexoItems.itemFromId(resultSection.getString("nexo_item")).build();
-        else if (resultSection.contains("minecraft_type")) {
-            Material material = Material.getMaterial(resultSection.getString("minecraft_type", "AIR"));
+        if (resultSection.get("nexo_item") != null)
+            result = NexoItems.itemFromId(resultSection.getString("nexo_item")).build();
+        else if (resultSection.get("minecraft_type") != null) {
+            Material material = Material.getMaterial(resultSection.getString("minecraft_type", "AIR").toUpperCase());
+            if (material == null || material.isAir()) {
+            	Log.Error(Main.plugin, "Input material is null or air! " + resultSection.getString("minecraft_type"));
+            	return null;
+            }
+            result = new ItemStack(material);
+        }
+        else if (resultSection.contains("tag")) {
+            Material material = Material.PAPER;
             if (material == null || material.isAir()) return null;
             result = new ItemStack(material);
+            ItemMeta meta = result.getItemMeta();
+            meta.setDisplayName(resultSection.getString("tag", "§cError: No Tag"));
+            result.setItemMeta(meta);
         } else result = resultSection.getItemStack("minecraft_item");
 
         if (result != null) result.setAmount(amount);
+        if (result == null) {
+        	ItemStack error = new ItemStack(Material.BARRIER);
+			ItemMeta meta = error.getItemMeta();
+			meta.setDisplayName("§cError: Invalid Nexo Input");
+			error.setItemMeta(meta);
+        	return error;
+        }
         return result;
     }
 	
@@ -618,15 +712,33 @@ public class Crafting implements Listener {
         ItemStack result;
         int amount = resultSection.getInt("amount", 1);
 
-        if (resultSection.contains("nexo_item"))
+        if (resultSection.get("nexo_item") != null)
             result = NexoItems.itemFromId(resultSection.getString("nexo_item")).build();
-        else if (resultSection.contains("minecraft_type")) {
-            Material material = Material.getMaterial(resultSection.getString("minecraft_type", "AIR"));
+        else if (resultSection.get("minecraft_type") != null) {
+            Material material = Material.getMaterial(resultSection.getString("minecraft_type", "AIR").toUpperCase());
+            if (material == null || material.isAir()) {
+            	Log.Error(Main.plugin, "Input material is null or air! " + resultSection.getString("minecraft_type"));
+            	return null;
+            }
+            result = new ItemStack(material);
+        }
+        else if (resultSection.contains("tag")) {
+            Material material = Material.PAPER;
             if (material == null || material.isAir()) return null;
             result = new ItemStack(material);
+            ItemMeta meta = result.getItemMeta();
+            meta.setDisplayName(resultSection.getString("tag", "§cError: No Tag"));
+            result.setItemMeta(meta);
         } else result = resultSection.getItemStack("minecraft_item");
 
         if (result != null) result.setAmount(amount);
+        if (result == null) {
+        	ItemStack error = new ItemStack(Material.BARRIER);
+			ItemMeta meta = error.getItemMeta();
+			meta.setDisplayName("§cError: Invalid Nexo Input");
+			error.setItemMeta(meta);
+        	return error;
+        }
         return result;
     }
 	
