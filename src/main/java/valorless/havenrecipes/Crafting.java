@@ -50,6 +50,7 @@ public class Crafting implements Listener {
 		List<String> recipes = GetRecipes();
 		RecipeBook.Clear();
 		Log.Debug(Main.plugin, "Recipes: " + recipes.size());
+		int recipeCount = 0;
 		
 		for(String name : recipes) {
 			Config recipe = new Config(Main.plugin, String.format("recipes/%s.yml", name));
@@ -107,6 +108,7 @@ public class Crafting implements Listener {
 				book.setShape(shape);
 				book.setIngredients(ingredients);
 				RecipeBook.Add(book);
+				recipeCount++;
 			}
 		}
 		
@@ -133,6 +135,7 @@ public class Crafting implements Listener {
 					book.setShape(shape);
 					book.setIngredients(ingredients);
 					RecipeBook.Add(book);
+					recipeCount++;
 				}
 			}
 		}
@@ -149,8 +152,8 @@ public class Crafting implements Listener {
 						if(result.hasItemMeta()) {
 							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
 							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-							else displayName = result.getType().toString();
-						}else displayName = result.getType().toString();
+							else displayName = NameUtils.prettifyMaterialName(result.getType());
+						}else displayName = NameUtils.prettifyMaterialName(result.getType());
 											
 						List<String> shape = recipe.getStringList("shape");
 						//Log.Warning(Main.plugin, shape.toString());
@@ -177,6 +180,7 @@ public class Crafting implements Listener {
 						book.setShape(shape);
 						book.setIngredients(ingredients);
 						RecipeBook.Add(book);
+						recipeCount++;
 						Log.Info(Main.plugin, String.format("Crafting Recipe 'nexo:%s' added.", id.toLowerCase()));
 						//Log.Debug(Main.plugin, id);
 						
@@ -194,8 +198,8 @@ public class Crafting implements Listener {
 						if(result.hasItemMeta()) {
 							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
 							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-							else displayName = result.getType().toString();
-						}else displayName = result.getType().toString();
+							else displayName = NameUtils.prettifyMaterialName(result.getType());
+						}else displayName = NameUtils.prettifyMaterialName(result.getType());
 						
 						List<String> shape = new ArrayList<>();
 						
@@ -233,6 +237,7 @@ public class Crafting implements Listener {
 						book.setShape(shape);
 						book.setIngredients(ingredients);
 						RecipeBook.Add(book);
+						recipeCount++;
 						Log.Info(Main.plugin, String.format("Crafting Recipe 'nexo:%s' added.", id.toLowerCase()));
 					}
 				}
@@ -249,8 +254,8 @@ public class Crafting implements Listener {
 						if(result.hasItemMeta()) {
 							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
 							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-							else displayName = result.getType().toString();
-						}else displayName = result.getType().toString();
+							else displayName = NameUtils.prettifyMaterialName(result.getType());
+						}else displayName = NameUtils.prettifyMaterialName(result.getType());
 						
 						List<Ingredient> ingredients = new ArrayList<>();
 						ingredients.add(new Ingredient("A", NexoInput(recipe)));
@@ -272,6 +277,7 @@ public class Crafting implements Listener {
 						book.setShape(shape);
 						book.setType(EntryType.FURNACE);
 						RecipeBook.Add(book);
+						recipeCount++;
 						Log.Info(Main.plugin, String.format("Furnace Recipe 'nexo:%s' added.", id.toLowerCase()));
 						//Log.Debug(Main.plugin, id);
 					}
@@ -288,8 +294,8 @@ public class Crafting implements Listener {
 						if(result.hasItemMeta()) {
 							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
 							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-							else displayName = result.getType().toString();
-						}else displayName = result.getType().toString();
+							else displayName = NameUtils.prettifyMaterialName(result.getType());
+						}else displayName = NameUtils.prettifyMaterialName(result.getType());
 						
 						List<Ingredient> ingredients = new ArrayList<>();
 						ingredients.add(new Ingredient("A", NexoInput(recipe)));
@@ -311,6 +317,7 @@ public class Crafting implements Listener {
 						book.setShape(shape);
 						book.setType(EntryType.BLAST_FURNACE);
 						RecipeBook.Add(book);
+						recipeCount++;
 						Log.Info(Main.plugin, String.format("Blasting Recipe 'nexo:%s' added.", id.toLowerCase()));
 						//Log.Debug(Main.plugin, id);
 					}
@@ -329,8 +336,8 @@ public class Crafting implements Listener {
 						if(result.hasItemMeta()) {
 							if(result.getItemMeta().hasDisplayName()) displayName = result.getItemMeta().getDisplayName();
 							else if(result.getItemMeta().hasItemName()) displayName = result.getItemMeta().getItemName();
-							else displayName = result.getType().toString();
-						}else displayName = result.getType().toString();
+							else displayName = NameUtils.prettifyMaterialName(result.getType());
+						}else displayName = NameUtils.prettifyMaterialName(result.getType());
 						
 						List<Ingredient> ingredients = new ArrayList<>();
 						try {
@@ -359,12 +366,14 @@ public class Crafting implements Listener {
 						book.setShape(shape);
 						book.setType(EntryType.STONECUTTING);
 						RecipeBook.Add(book);
+						recipeCount++;
 						Log.Info(Main.plugin, String.format("Stonecutting Recipe 'nexo:%s' added.", id.toLowerCase()));
 						//Log.Debug(Main.plugin, id);
 					}
 				}
 			}
 		}
+		Log.Info(Main.plugin, String.format("Loaded %s recipes into the Recipe Book.", recipeCount));
 		
 		RecipeBook.Sort();
 	}
@@ -372,7 +381,7 @@ public class Crafting implements Listener {
 	public static List<String> GetRecipes(){
 		try {
 			List<String> recipes = Stream.of(new File(String.format("%s/recipes/", Main.plugin.getDataFolder())).listFiles())
-					.filter(file -> !file.isDirectory())
+					.filter(file -> !file.isDirectory() && file.getName().endsWith(".yml"))
 					.map(File::getName)
 					.collect(Collectors.toList());
 			for(int i = 0; i < recipes.size(); i++) {
@@ -389,7 +398,7 @@ public class Crafting implements Listener {
 	public static List<String> GetNexoRecipes(String folder){
 		try {
 			List<String> recipes = Stream.of(new File(String.format("%s/recipes/%s", NexoHook.getPlugin().getDataFolder(), folder)).listFiles())
-					.filter(file -> !file.isDirectory())
+					.filter(file -> !file.isDirectory() && file.getName().endsWith(".yml"))
 					.map(File::getName)
 					.collect(Collectors.toList());
 			for(int i = 0; i < recipes.size(); i++) {
@@ -699,7 +708,7 @@ public class Crafting implements Listener {
         if (result == null) {
         	ItemStack error = new ItemStack(Material.BARRIER);
 			ItemMeta meta = error.getItemMeta();
-			meta.setDisplayName("§cError: Invalid Nexo Input");
+			meta.setDisplayName("§cError: Invalid Input");
 			error.setItemMeta(meta);
         	return error;
         }
@@ -735,7 +744,7 @@ public class Crafting implements Listener {
         if (result == null) {
         	ItemStack error = new ItemStack(Material.BARRIER);
 			ItemMeta meta = error.getItemMeta();
-			meta.setDisplayName("§cError: Invalid Nexo Input");
+			meta.setDisplayName("§cError: Invalid Input");
 			error.setItemMeta(meta);
         	return error;
         }
